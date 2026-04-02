@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>AI Phishing Detection</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding-top: 80px;
+        }
+
+        .container {
+            width: 600px;
+            margin: auto;
+        }
+
+        input {
+            width: 70%;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 18px;
+            font-size: 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .result-box {
+            margin-top: 40px;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .legit {
+            background: #064e3b;
+        }
+
+        .phishing {
+            background: #7f1d1d;
+        }
+
+        .reason-list {
+            text-align: left;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>AI Phishing Detection System</h1>
+
+        <input id="urlInput" placeholder="Paste URL to analyze">
+        <button onclick="checkURL()">Analyze</button>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+
+        async function checkURL() {
+
+            const url = document.getElementById("urlInput").value;
+
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ url: url })
+            });
+
+            const data = await response.json();
+
+            let boxClass = data.prediction === "Phishing" ? "phishing" : "legit";
+
+            let reasonsHTML = "";
+
+            if (data.reasons && data.reasons.length > 0) {
+                reasonsHTML = "<ul class='reason-list'>" +
+                    data.reasons.map(r => "<li>" + r + "</li>").join("") +
+                    "</ul>";
+            }
+
+            document.getElementById("result").innerHTML = `
+<div class="result-box ${boxClass}">
+<h2>${data.prediction}</h2>
+<p>Confidence: ${(data.confidence * 100).toFixed(1)}%</p>
+<h3>Analysis</h3>
+${reasonsHTML}
+</div>
+`;
+
+        }
+
+    </script>
+
+</body>
+
+</html>
